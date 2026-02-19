@@ -22,6 +22,11 @@ A minimal Linux desktop environment built using web technologies (Electron/Chrom
 6. Each title window displays a bar with application name and window control buttons
 7. All window decorations follow a consistent visual theme
 
+**Plans:** 3 plans
+- [ ] 01-01-PLAN.md — Scaffold project (Electron, React, Tailwind) and implement window store logic.
+- [ ] 01-02-PLAN.md — Implement Desktop UI and WindowFrame component with title bar decorations.
+- [ ] 01-03-PLAN.md — Finalize window management logic (focus, maximize/minimize) and visual polish.
+
 ---
 
 ### Phase 2: Desktop Shell UI
@@ -71,7 +76,7 @@ A minimal Linux desktop environment built using web technologies (Electron/Chrom
 
 | Phase | Goal | Requirements | Status |
 |-------|------|--------------|--------|
-| 1 - Core Shell | Window management foundation | 10 | Pending |
+| 1 - Core Shell | Window management foundation | 10 | In Progress |
 | 2 - Desktop Shell | Complete UI environment | 16 | Pending |
 | 3 - Login & Apps | Auth, session, Linux app compatibility | 11 | Pending |
 
