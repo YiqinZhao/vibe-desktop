@@ -1,9 +1,33 @@
-import React from 'react';
+import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useDesktopStore } from '../../../store/desktopStore';
+import * as Icons from 'lucide-react';
+import { useDesktopStore, AppMetadata } from '../../../store/desktopStore';
+import { useWindowStore } from '../../../store/useWindowStore';
 
 export const AppLauncher: React.FC = () => {
-  const { isLauncherOpen, toggleLauncher } = useDesktopStore();
+  const { isLauncherOpen, toggleLauncher, apps } = useDesktopStore();
+  const addWindow = useWindowStore((state) => state.addWindow);
+  const [search, setSearch] = useState('');
+
+  const filteredApps = useMemo(() => {
+    if (!search) return apps;
+    const term = search.toLowerCase();
+    return apps.filter(app => 
+      app.name.toLowerCase().includes(term) || 
+      app.description.toLowerCase().includes(term)
+    );
+  }, [apps, search]);
+
+  const handleLaunch = (app: AppMetadata) => {
+    addWindow({
+      id: app.id + '-' + Date.now(),
+      title: app.name,
+      position: { x: 150, y: 150 },
+      dimensions: { width: 600, height: 400 }
+    });
+    toggleLauncher(false);
+    setSearch('');
+  };
 
   return (
     <AnimatePresence>
@@ -12,7 +36,10 @@ export const AppLauncher: React.FC = () => {
           {/* Backdrop to close launcher */}
           <div 
             className="fixed inset-0 z-[998]"
-            onClick={() => toggleLauncher(false)}
+            onClick={() => {
+              toggleLauncher(false);
+              setSearch('');
+            }}
           />
           
           <motion.div
@@ -26,17 +53,43 @@ export const AppLauncher: React.FC = () => {
               <input
                 type="text"
                 placeholder="Search apps..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
                 className="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-white placeholder:text-white/30 focus:outline-none focus:border-blue-500/50 transition-colors"
                 autoFocus
               />
             </div>
             
-            <div className="flex-1 overflow-y-auto p-4">
+            <div className="flex-1 overflow-y-auto p-2">
               <div className="grid grid-cols-1 gap-1">
-                {/* Apps will go here in Task 3 */}
-                <div className="text-white/50 text-center py-8">
-                  No apps found
-                </div>
+                {filteredApps.map((app) => {
+                  const IconComponent = (Icons as any)[app.icon] || Icons.HelpCircle;
+                  return (
+                    <button
+                      key={app.id}
+                      onClick={() => handleLaunch(app)}
+                      className="flex items-center gap-4 p-3 rounded-lg hover:bg-white/10 transition-colors text-left group"
+                    >
+                      <div className="w-10 h-10 rounded-lg bg-white/5 flex items-center justify-center text-white/70 group-hover:text-white transition-colors">
+                        <IconComponent size={24} />
+                      </div>
+                      <div className="flex-1 overflow-hidden">
+                        <div className="text-sm font-medium text-white truncate">
+                          {app.name}
+                        </div>
+                        <div className="text-xs text-white/40 truncate">
+                          {app.description}
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })}
+                
+                {filteredApps.length === 0 && (
+                  <div className="text-white/50 text-center py-8 text-sm">
+                    No apps found for "{search}"
+                  </div>
+                )}
               </div>
             </div>
           </motion.div>
