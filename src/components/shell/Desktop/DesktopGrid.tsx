@@ -10,6 +10,7 @@ import {
 import { restrictToWindowEdges } from '@dnd-kit/modifiers';
 import { useDesktopStore } from '../../../store/desktopStore';
 import DesktopIcon from './DesktopIcon';
+import DesktopContextMenu from './DesktopContextMenu';
 
 const GRID_SIZE = 80;
 
@@ -46,17 +47,19 @@ const DesktopGrid: React.FC = () => {
   };
 
   return (
-    <div className="absolute inset-0 z-10 w-full h-full p-4 overflow-hidden">
-      <DndContext 
-        sensors={sensors} 
-        onDragEnd={handleDragEnd}
-        modifiers={[restrictToWindowEdges, snapToGridModifier]}
-      >
-        {icons.map((icon) => (
-          <DesktopIcon key={icon.id} icon={icon} />
-        ))}
-      </DndContext>
-    </div>
+    <DesktopContextMenu>
+      <div className="absolute inset-0 z-10 w-full h-full p-4 overflow-hidden">
+        <DndContext 
+          sensors={sensors} 
+          onDragEnd={handleDragEnd}
+          modifiers={[restrictToWindowEdges, snapToGridModifier]}
+        >
+          {icons.map((icon) => (
+            <DesktopIcon key={icon.id} icon={icon} />
+          ))}
+        </DndContext>
+      </div>
+    </DesktopContextMenu>
   );
 };
 
