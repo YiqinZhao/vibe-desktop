@@ -1,9 +1,30 @@
-import { useState } from 'react'
+import { useEffect } from 'react'
+import { Desktop } from './components/Desktop'
+import { useWindowStore } from './store/useWindowStore'
 
 function App() {
+  const addWindow = useWindowStore(state => state.addWindow);
+
+  useEffect(() => {
+    // Seed some test windows
+    addWindow({
+      id: 'welcome',
+      title: 'Welcome',
+      position: { x: 100, y: 100 },
+      dimensions: { width: 400, height: 300 }
+    });
+
+    addWindow({
+      id: 'settings',
+      title: 'Settings',
+      position: { x: 550, y: 150 },
+      dimensions: { width: 350, height: 450 }
+    });
+  }, [addWindow]);
+
   return (
-    <div className="flex items-center justify-center h-screen bg-slate-900 text-white">
-      <h1 className="text-4xl font-bold">Vibe Desktop</h1>
+    <div className="w-screen h-screen">
+      <Desktop />
     </div>
   )
 }
