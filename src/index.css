@@ -5,12 +5,28 @@
 @layer base {
   html, body, #root {
     @apply h-full w-full overflow-hidden select-none;
-    background-color: #1a1a1a;
-    color: #ffffff;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: #0f172a;
+    color: #f8fafc;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   }
 }
 
-.window-drag-handle {
-  cursor: default;
+@layer components {
+  .window-drag-handle {
+    @apply cursor-default;
+  }
+
+  /* Custom scrollbar for content areas */
+  .flex-1::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  .flex-1::-webkit-scrollbar-track {
+    @apply bg-transparent;
+  }
+
+  .flex-1::-webkit-scrollbar-thumb {
+    @apply bg-slate-700/50 rounded-full hover:bg-slate-600;
+  }
 }
