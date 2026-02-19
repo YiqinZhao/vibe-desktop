@@ -48,6 +48,11 @@ A minimal Linux desktop environment built using web technologies (Electron/Chrom
 9. Clicking application in launcher starts the application
 10. System tray shows clock with current time and basic system status indicators
 
+**Plans:** 3 plans
+- [ ] 02-01-PLAN.md — Implement Desktop surface with wallpaper, icon grid, and context menus.
+- [ ] 02-02-PLAN.md — Implement shell panel, taskbar with window list, and system tray.
+- [ ] 02-03-PLAN.md — Implement app launcher with search and panel integration.
+
 ---
 
 ### Phase 3: Login & Application Compatibility
