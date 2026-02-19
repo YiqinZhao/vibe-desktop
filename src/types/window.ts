@@ -21,4 +21,5 @@ export interface WindowStore {
   updateWindow: (id: string, updates: Partial<WindowState>) => void;
   toggleMinimize: (id: string) => void;
   toggleMaximize: (id: string) => void;
+  minimizeAll: () => void;
 }

@@ -90,4 +90,12 @@ export const useWindowStore = create<WindowStore>((set) => ({
       }
     }),
   })),
+  minimizeAll: () => set((state) => ({
+    windows: state.windows.map((w) => ({
+      ...w,
+      isMinimized: true,
+      isFocused: false,
+    })),
+  })),
 }));
+

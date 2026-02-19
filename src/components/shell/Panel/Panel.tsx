@@ -1,6 +1,7 @@
 import React from 'react';
 import { Clock } from './Clock';
 import { Taskbar } from './Taskbar';
+import { SystemTray } from './SystemTray';
 
 export const Panel: React.FC = () => {
   return (
@@ -9,7 +10,7 @@ export const Panel: React.FC = () => {
         <Taskbar />
       </div>
       <div className="flex items-center h-full">
-        {/* Task 3 will add SystemTray here */}
+        <SystemTray />
         <Clock />
       </div>
     </div>
