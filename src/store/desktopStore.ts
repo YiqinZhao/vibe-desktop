@@ -8,8 +8,17 @@ export interface DesktopIcon {
   command: string;
 }
 
+export interface AppMetadata {
+  id: string;
+  name: string;
+  icon: string;
+  description: string;
+  command: string;
+}
+
 interface DesktopStore {
   icons: DesktopIcon[];
+  apps: AppMetadata[];
   isLauncherOpen: boolean;
   updateIconPosition: (id: string, x: number, y: number) => void;
   addIcon: (icon: Omit<DesktopIcon, 'id'>) => void;
@@ -40,6 +49,43 @@ export const useDesktopStore = create<DesktopStore>((set) => ({
       icon: 'Globe',
       position: { x: 20, y: 220 },
       command: 'browser',
+    },
+  ],
+  apps: [
+    {
+      id: 'terminal',
+      name: 'Terminal',
+      icon: 'Terminal',
+      description: 'System terminal emulator',
+      command: 'terminal',
+    },
+    {
+      id: 'browser',
+      name: 'Web Browser',
+      icon: 'Globe',
+      description: 'Browse the internet',
+      command: 'browser',
+    },
+    {
+      id: 'files',
+      name: 'Files',
+      icon: 'Folder',
+      description: 'Manage your files',
+      command: 'files',
+    },
+    {
+      id: 'settings',
+      name: 'Settings',
+      icon: 'Settings',
+      description: 'System configuration',
+      command: 'settings',
+    },
+    {
+      id: 'editor',
+      name: 'Text Editor',
+      icon: 'FileText',
+      description: 'Edit text files',
+      command: 'editor',
     },
   ],
   isLauncherOpen: false,
