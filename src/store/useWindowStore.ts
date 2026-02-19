@@ -30,7 +30,10 @@ export const useWindowStore = create<WindowStore>((set) => ({
 
   focusWindow: (id) => set((state) => {
     const windowToFocus = state.windows.find(w => w.id === id);
-    if (!windowToFocus || windowToFocus.isFocused) return state;
+    if (!windowToFocus) return state;
+
+    // If already focused and not minimized, do nothing
+    if (windowToFocus.isFocused && !windowToFocus.isMinimized) return state;
 
     const newZIndex = state.maxZIndex + 1;
     return {
@@ -49,15 +52,42 @@ export const useWindowStore = create<WindowStore>((set) => ({
     ),
   })),
 
-  toggleMinimize: (id) => set((state) => ({
-    windows: state.windows.map((w) =>
-      w.id === id ? { ...w, isMinimized: !w.isMinimized, isFocused: !w.isMinimized ? true : false } : w
-    ),
-  })),
+  toggleMinimize: (id) => set((state) => {
+    const target = state.windows.find(w => w.id === id);
+    if (!target) return state;
+
+    const isMinimizing = !target.isMinimized;
+    
+    return {
+      windows: state.windows.map((w) =>
+        w.id === id 
+          ? { ...w, isMinimized: isMinimizing, isFocused: !isMinimizing } 
+          : (isMinimizing ? w : { ...w, isFocused: false })
+      ),
+    };
+  }),
 
   toggleMaximize: (id) => set((state) => ({
-    windows: state.windows.map((w) =>
-      w.id === id ? { ...w, isMaximized: !w.isMaximized } : w
-    ),
+    windows: state.windows.map((w) => {
+      if (w.id !== id) return w;
+      
+      if (!w.isMaximized) {
+        // Maximizing
+        return {
+          ...w,
+          isMaximized: true,
+          preMaximizePosition: { ...w.position },
+          preMaximizeDimensions: { ...w.dimensions },
+        };
+      } else {
+        // Un-maximizing
+        return {
+          ...w,
+          isMaximized: false,
+          position: w.preMaximizePosition || w.position,
+          dimensions: w.preMaximizeDimensions || w.dimensions,
+        };
+      }
+    }),
   })),
 }));
