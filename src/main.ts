@@ -10,8 +10,11 @@ import path from 'node:path'
 // │ │ ├── main.js
 // │ │ └── preload.js
 // │
-process.env.DIST = path.join(__dirname, '../dist')
-process.env.VITE_PUBLIC = app.isPackaged ? process.env.DIST : path.join(process.env.DIST, '../public')
+const DIST = path.join(__dirname, '../dist')
+const VITE_PUBLIC = app.isPackaged ? DIST : path.join(DIST, '../public')
+
+process.env.DIST = DIST
+process.env.VITE_PUBLIC = VITE_PUBLIC
 
 
 let win: BrowserWindow | null
@@ -34,7 +37,7 @@ function createWindow() {
     win.loadURL(process.env.VITE_DEV_SERVER_URL)
   } else {
     // win.loadFile('dist/index.html')
-    win.loadFile(path.join(process.env.DIST, 'index.html'))
+    win.loadFile(path.join(DIST, 'index.html'))
   }
 }
 
