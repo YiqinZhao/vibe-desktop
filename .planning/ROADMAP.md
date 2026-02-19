@@ -49,7 +49,7 @@ A minimal Linux desktop environment built using web technologies (Electron/Chrom
 10. System tray shows clock with current time and basic system status indicators
 
 **Plans:** 3 plans
-- [ ] 02-01-PLAN.md — Implement Desktop surface with wallpaper, icon grid, and context menus.
+- [x] 02-01-PLAN.md — Implement Desktop surface with wallpaper, icon grid, and context menus.
 - [ ] 02-02-PLAN.md — Implement shell panel, taskbar with window list, and system tray.
 - [ ] 02-03-PLAN.md — Implement app launcher with search and panel integration.
 
@@ -82,7 +82,7 @@ A minimal Linux desktop environment built using web technologies (Electron/Chrom
 | Phase | Goal | Requirements | Status |
 |-------|------|--------------|--------|
 | 1 - Core Shell | Window management foundation | 10 | Complete |
-| 2 - Desktop Shell | Complete UI environment | 16 | Pending |
+| 2 - Desktop Shell | Complete UI environment | 16 | In Progress |
 | 3 - Login & Apps | Auth, session, Linux app compatibility | 11 | Pending |
 
 ---

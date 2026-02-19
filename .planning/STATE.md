@@ -8,10 +8,10 @@
 
 ## Current Position
 
-- **Phase:** 01-core-shell-window-management
-- **Plan:** 03-Implement-WindowManager-Server
+- **Phase:** 02-desktop-shell-ui
+- **Plan:** 01-Foundation-and-Desktop-Surface
 - **Status:** Complete
-- **Progress:** [██████████] 100%
+- **Progress:** [███████░░░] 67%
 
 ## Performance Metrics
 
@@ -23,6 +23,7 @@
 | Phase 01 P01 | 15 min | 2 tasks, 15 files |
 | Phase 01 P02 | 12 min | 2 tasks, 5 files |
 | Phase 01-core-shell-window-management P03 | 20 min | 3 tasks | 6 files |
+| Phase 02-desktop-shell-ui P01 | 3 min | 3 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -38,6 +39,8 @@
 | Used react-rnd for window interactions | Leverages mature handling of drag/resize boundaries |
 | Framer Motion transitions | Provides modern desktop feel for window state changes |
 | Hidden state for minimized windows | Maintains lifecycle while hiding from desktop |
+| Used @dnd-kit for desktop icons | Allows for easier grid snapping and custom drag-and-drop logic for surface elements |
+| Radix UI Context Menus | Provides accessible and customizable right-click menus for the shell |
 
 ### Phase Structure Rationale
 
@@ -55,10 +58,10 @@
 
 **Last update:** 2026-02-19
 
-**Stopped at:** Completed Phase 1 (Core Shell & Window Management)
+**Stopped at:** Completed 02-01-PLAN.md
 
-**Next step:** Transition to Phase 2 (Desktop Shell UI)
+**Next step:** 02-02 Taskbar and Panel
 
 ---
 
-*State updated: 2026-02-19 after 01-03 completion*
+*State updated: 2026-02-19 after 02-01 completion*
