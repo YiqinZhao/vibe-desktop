@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Desktop } from './components/Desktop'
 import { Panel } from './components/shell/Panel/Panel'
+import { AppLauncher } from './components/shell/Launcher/AppLauncher'
 import { useWindowStore } from './store/useWindowStore'
 
 function App() {
@@ -26,6 +27,7 @@ function App() {
   return (
     <div className="w-screen h-screen overflow-hidden bg-[#1a1a1a]">
       <Desktop />
+      <AppLauncher />
       <Panel />
     </div>
   )

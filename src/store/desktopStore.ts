@@ -10,10 +10,12 @@ export interface DesktopIcon {
 
 interface DesktopStore {
   icons: DesktopIcon[];
+  isLauncherOpen: boolean;
   updateIconPosition: (id: string, x: number, y: number) => void;
   addIcon: (icon: Omit<DesktopIcon, 'id'>) => void;
   removeIcon: (id: string) => void;
   renameIcon: (id: string, newName: string) => void;
+  toggleLauncher: (open?: boolean) => void;
 }
 
 export const useDesktopStore = create<DesktopStore>((set) => ({
@@ -40,6 +42,7 @@ export const useDesktopStore = create<DesktopStore>((set) => ({
       command: 'browser',
     },
   ],
+  isLauncherOpen: false,
 
   updateIconPosition: (id, x, y) => set((state) => ({
     icons: state.icons.map((icon) =>
@@ -62,5 +65,9 @@ export const useDesktopStore = create<DesktopStore>((set) => ({
     icons: state.icons.map((icon) =>
       icon.id === id ? { ...icon, name: newName } : icon
     ),
+  })),
+
+  toggleLauncher: (open) => set((state) => ({
+    isLauncherOpen: open === undefined ? !state.isLauncherOpen : open
   })),
 }));
