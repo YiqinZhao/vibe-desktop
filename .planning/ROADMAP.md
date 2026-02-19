@@ -75,6 +75,12 @@ A minimal Linux desktop environment built using web technologies (Electron/Chrom
 10. User session persists if desktop shell restarts
 11. Session terminates cleanly on logout without orphaned processes
 
+**Plans:** 4 plans
+- [ ] 03-01-PLAN.md — Setup dependencies and implement PAM authentication with Login UI.
+- [ ] 03-02-PLAN.md — Implement session lifecycle management using systemd-logind via D-Bus.
+- [ ] 03-03-PLAN.md — Implement X11 window swallowing foundation and Sync-Layer positioning.
+- [ ] 03-04-PLAN.md — Implement real .desktop parsing and automatic launch-and-swallow flow.
+
 ---
 
 ## Progress
