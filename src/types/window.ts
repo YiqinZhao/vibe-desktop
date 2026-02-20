@@ -1,6 +1,9 @@
+export type WindowType = 'standard' | 'native';
+
 export interface WindowState {
   id: string;
   title: string;
+  type?: WindowType;
   position: { x: number; y: number };
   dimensions: { width: number; height: number };
   preMaximizePosition?: { x: number; y: number };
