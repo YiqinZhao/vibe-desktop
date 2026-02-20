@@ -8,8 +8,8 @@
 
 ## Current Position
 
-- **Phase:** 02-desktop-shell-ui
-- **Plan:** 03-Launcher-and-Tray
+- **Phase:** 03-login-application-compatibility
+- **Plan:** 03-03 (X11 Swallowing)
 - **Status:** Complete
 - **Progress:** [██████████] 100%
 
@@ -26,6 +26,9 @@
 | Phase 02-desktop-shell-ui P01 | 3 min | 3 tasks | 8 files |
 | Phase 02-desktop-shell-ui P02 | 15 min | 3 tasks | 7 files |
 | Phase 02-desktop-shell-ui P03 | 3 min | 3 tasks | 6 files |
+| Phase 03-login-application-compatibility P01 | TBD | | |
+| Phase 03-login-application-compatibility P02 | TBD | | |
+| Phase 03-login-application-compatibility P03 | 10 min | 3 tasks | 9 files |
 
 ## Accumulated Context
 
@@ -46,6 +49,8 @@
 | Added minimizeAll to WindowStore | Support Show Desktop functionality centrally and consistently |
 | Integrated launcher state into desktopStore | Centralized UI management for basic shell components |
 | Used framer-motion for launcher | Provides smooth, modern desktop transitions |
+| Used x11 npm package | X11 client library for native window reparenting |
+| Implemented Sync-Layer pattern | ResizeObserver → IPC → X11 for position sync |
 
 ### Phase Structure Rationale
 
@@ -61,12 +66,12 @@
 
 ## Session Continuity
 
-**Last update:** 2026-02-19
+**Last update:** 2026-02-20
 
-**Stopped at:** Completed 02-03-PLAN.md
+**Stopped at:** Completed 03-03 (X11 Swallowing) plan
 
-**Next step:** Phase 02 complete. Ready for Phase 03 Transition.
+**Next step:** Ready for next plan in Phase 03 or next phase.
 
 ---
 
-*State updated: 2026-02-19 after 02-03 completion*
+*State updated: 2026-02-20 after 03-03 completion*
