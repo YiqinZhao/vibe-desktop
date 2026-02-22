@@ -24,6 +24,7 @@ declare module 'x11' {
     GetProperty(delete_: boolean, window: number, property: number, type: number, offset: number, length: number): { type: number; format: number; data: Buffer | null };
     SetInputFocus(window: number, revertTo: number, time: number): void;
     GetAtomName(atom: number): string;
+    InternAtom(onlyIfExists: boolean, name: string, callback: (err: any, atom: number) => void): void;
     readonly Atoms: {
       WM_NAME: number;
       [key: string]: number;

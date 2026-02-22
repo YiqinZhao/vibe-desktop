@@ -25,10 +25,12 @@ interface DesktopStore {
   removeIcon: (id: string) => void;
   renameIcon: (id: string, newName: string) => void;
   toggleLauncher: (open?: boolean) => void;
+  fetchApps: () => Promise<void>;
 }
 
 export const useDesktopStore = create<DesktopStore>((set) => ({
   icons: [
+    // ... (keep existing icons)
     {
       id: 'terminal',
       name: 'Terminal',
@@ -116,4 +118,15 @@ export const useDesktopStore = create<DesktopStore>((set) => ({
   toggleLauncher: (open) => set((state) => ({
     isLauncherOpen: open === undefined ? !state.isLauncherOpen : open
   })),
+
+  fetchApps: async () => {
+    try {
+      const apps = await (window as any).electronAPI.app.getApps();
+      if (apps) {
+        set({ apps });
+      }
+    } catch (error) {
+      console.error('Failed to fetch apps:', error);
+    }
+  },
 }));
