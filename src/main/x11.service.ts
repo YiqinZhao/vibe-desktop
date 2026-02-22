@@ -23,6 +23,7 @@ class X11Service {
   private xidToWindowId: Map<number, string> = new Map();
   private eventListeners: Map<string, (data: unknown) => void> = new Map();
   private isInitialized = false;
+  private netWmPidAtom: number = 0;
 
   async initialize(): Promise<boolean> {
     if (this.isInitialized) return true;
@@ -36,6 +37,15 @@ class X11Service {
 
       this.client = this.display.client;
       this.rootWindow = this.display.screen[0].root;
+      
+      // Intern atoms we need
+      await new Promise<void>((resolve) => {
+        this.client!.InternAtom(false, '_NET_WM_PID', (_err: any, atom: number) => {
+          this.netWmPidAtom = atom;
+          resolve();
+        });
+      });
+
       this.isInitialized = true;
 
       console.log('[X11] Service initialized successfully');
@@ -378,6 +388,50 @@ class X11Service {
    */
   isAvailable(): boolean {
     return this.isInitialized;
+  }
+
+  /**
+   * Find a window XID by its process ID
+   */
+  async findWindowByPid(pid: number): Promise<number | null> {
+    if (!this.client || !this.isInitialized || !this.netWmPidAtom) return null;
+
+    try {
+      const tree = this.client.QueryTree(this.rootWindow);
+      const children = tree.children || [];
+
+      for (const xid of children) {
+        try {
+          const prop = this.client.GetProperty(false, xid, this.netWmPidAtom, 0, 0, 1);
+          if (prop && prop.data && prop.data.length >= 4) {
+            const windowPid = prop.data.readUInt32LE(0);
+            if (windowPid === pid) {
+              return xid;
+            }
+          }
+        } catch {
+          // Skip windows that fail to query
+        }
+      }
+    } catch (error) {
+      console.error('[X11] Failed to query window tree:', error);
+    }
+
+    return null;
+  }
+
+  /**
+   * Wait for a window with a specific PID to appear
+   */
+  async waitForWindowByPid(pid: number, timeoutMs: number = 10000): Promise<number | null> {
+    const start = Date.now();
+    while (Date.now() - start < timeoutMs) {
+      const xid = await this.findWindowByPid(pid);
+      if (xid) return xid;
+      // Wait a bit before next check
+      await new Promise(resolve => setTimeout(resolve, 500));
+    }
+    return null;
   }
 
   /**

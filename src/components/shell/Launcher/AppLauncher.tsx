@@ -1,13 +1,19 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import * as Icons from 'lucide-react';
 import { useDesktopStore, AppMetadata } from '../../../store/desktopStore';
 import { useWindowStore } from '../../../store/useWindowStore';
 
 export const AppLauncher: React.FC = () => {
-  const { isLauncherOpen, toggleLauncher, apps } = useDesktopStore();
+  const { isLauncherOpen, toggleLauncher, apps, fetchApps } = useDesktopStore();
   const addWindow = useWindowStore((state) => state.addWindow);
   const [search, setSearch] = useState('');
+
+  useEffect(() => {
+    if (isLauncherOpen) {
+      fetchApps();
+    }
+  }, [isLauncherOpen, fetchApps]);
 
   const filteredApps = useMemo(() => {
     if (!search) return apps;
@@ -18,13 +24,21 @@ export const AppLauncher: React.FC = () => {
     );
   }, [apps, search]);
 
-  const handleLaunch = (app: AppMetadata) => {
-    addWindow({
-      id: app.id + '-' + Date.now(),
-      title: app.name,
-      position: { x: 150, y: 150 },
-      dimensions: { width: 600, height: 400 }
-    });
+  const handleLaunch = async (app: AppMetadata) => {
+    const result = await (window as any).electronAPI.app.launch(app.command, app.name);
+    
+    if (result && result.pid) {
+      addWindow({
+        id: `app-${result.pid}-${Date.now()}`,
+        title: app.name,
+        type: 'native',
+        pid: result.pid,
+        command: app.command,
+        position: { x: 150, y: 150 },
+        dimensions: { width: 800, height: 600 }
+      });
+    }
+
     toggleLauncher(false);
     setSearch('');
   };

@@ -1,8 +1,10 @@
 import { app, BrowserWindow, ipcMain, screen } from 'electron'
 import path from 'node:path'
+import { spawn } from 'node:child_process'
 import { x11Service } from './main/x11.service'
 import { setupAuthIPCHandlers } from './main/auth.service'
 import { sessionService, setupSessionIPCHandlers } from './main/session.service'
+import { parseDesktopFiles } from './utils/appParser'
 
 // The built directory structure
 //
@@ -63,8 +65,99 @@ app.whenReady().then(async () => {
   // Set up Session IPC handlers
   setupSessionIPCHandlers();
 
+  // Set up App IPC handlers
+  setupAppIPCHandlers();
+
   createWindow();
 });
+
+// IPC handlers for App operations
+function setupAppIPCHandlers() {
+  const pendingFrames = new Map<number, { windowId: string; parentXid: number; webContents: any }>();
+
+  ipcMain.handle('app:get-apps', async () => {
+    return parseDesktopFiles();
+  });
+
+  ipcMain.handle('app:launch', async (event, command: string, name: string) => {
+    console.log(`[Main] Launching app: ${name} (${command})`);
+    
+    const env = { 
+      ...process.env, 
+      GDK_BACKEND: 'x11', 
+      QT_QPA_PLATFORM: 'xcb',
+      DISPLAY: process.env.DISPLAY || ':0'
+    };
+
+    try {
+      const proc = spawn(command, { 
+        shell: true, 
+        env,
+        detached: true,
+        stdio: 'ignore'
+      });
+      
+      const pid = proc.pid;
+      if (pid) {
+        proc.unref();
+        console.log(`[Main] App spawned with PID: ${pid}`);
+        
+        // Start watching for this window in the background
+        (async () => {
+          console.log(`[Main] Waiting for window for PID ${pid}...`);
+          const xid = await x11Service.waitForWindowByPid(pid);
+          if (xid) {
+            console.log(`[Main] Found window XID ${xid} for PID ${pid}`);
+            
+            // Check if we have a frame waiting
+            const pending = pendingFrames.get(pid);
+            if (pending) {
+              console.log(`[Main] Pending frame found for PID ${pid}, swallowing now...`);
+              const success = await x11Service.swallow(xid, pending.parentXid, pending.windowId);
+              if (success) {
+                pending.webContents.send('app:swallowed', { windowId: pending.windowId, xid });
+              }
+              pendingFrames.delete(pid);
+            } else {
+              // Send event to renderer so it can provide a frame
+              event.sender.send('app:window-detected', { pid, xid, name });
+            }
+          }
+        })();
+
+        return { pid };
+      }
+      return null;
+    } catch (error) {
+      console.error(`[Main] Failed to launch app ${name}:`, error);
+      return null;
+    }
+  });
+
+  // Renderer calls this when it has a frame ready for a native app
+  ipcMain.handle('app:register-frame', async (event, windowId: string, pid: number) => {
+    const win = BrowserWindow.fromWebContents(event.sender);
+    if (!win) return false;
+    
+    const parentXid = win.getNativeWindowHandle().readUInt32LE(0);
+    console.log(`[Main] Registering frame for PID ${pid}: Vibe Window ${windowId}, Frame XID ${parentXid}`);
+    
+    // Check if we already have the window for this PID
+    const appXid = await x11Service.findWindowByPid(pid);
+    if (appXid) {
+      console.log(`[Main] App window already exists (${appXid}), swallowing now...`);
+      const success = await x11Service.swallow(appXid, parentXid, windowId);
+      if (success) {
+        event.sender.send('app:swallowed', { windowId, xid: appXid });
+      }
+      return success;
+    } else {
+      // Store for later when the window appears
+      pendingFrames.set(pid, { windowId, parentXid, webContents: event.sender });
+      return true;
+    }
+  });
+}
 
 // IPC handlers for X11 operations
 function setupX11IPCHandlers() {
@@ -88,10 +181,6 @@ function setupX11IPCHandlers() {
 
   // Update bounds of a swallowed window
   ipcMain.on('x11:update-bounds', (event, windowId: string, bounds: { x: number; y: number; width: number; height: number }) => {
-    // Convert screen coordinates to X11 root coordinates
-    const display = screen.getPrimaryDisplay();
-    const scaleFactor = display.scaleFactor;
-    
     // Account for Electron's content bounds vs window bounds
     const win = BrowserWindow.fromWebContents(event.sender);
     if (win) {

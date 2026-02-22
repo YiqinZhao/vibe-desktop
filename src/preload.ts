@@ -66,6 +66,14 @@ contextBridge.exposeInMainWorld('electronAPI', {
       ipcRenderer.on('x11:window-configure', (_, data) => callback(data));
     },
   },
+  app: {
+    launch: (command: string, name: string) => 
+      ipcRenderer.invoke('app:launch', command, name),
+    getApps: () => 
+      ipcRenderer.invoke('app:get-apps'),
+    registerFrame: (windowId: string, pid: number, xid: number) =>
+      ipcRenderer.invoke('app:register-frame', windowId, pid, xid),
+  },
   auth: {
     login: (credentials: { username: string; password?: string }) => 
       ipcRenderer.invoke('auth:login', credentials),
@@ -80,5 +88,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
     onUnlocked: (callback: () => void) => {
       ipcRenderer.on('session:unlocked', () => callback());
     },
+    save: (data: any) => ipcRenderer.invoke('session:save', data),
+    load: () => ipcRenderer.invoke('session:load'),
   },
 })

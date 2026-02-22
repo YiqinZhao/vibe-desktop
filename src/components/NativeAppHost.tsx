@@ -11,6 +11,41 @@ export const NativeAppHost: React.FC<NativeAppHostProps> = ({ windowId, xid }) =
   const updateBounds = useNativeWindowStore((state) => state.updateBounds);
   const lastBoundsRef = useRef<{ x: number; y: number; width: number; height: number } | null>(null);
 
+  // Register frame with main process if we have a PID
+  useEffect(() => {
+    const checkPidAndRegister = async () => {
+      const { windows } = (await import('../store/useWindowStore')).useWindowStore.getState();
+      const winState = windows.find(w => w.id === windowId);
+      
+      if (winState && winState.pid && window.electronAPI?.app) {
+        console.log(`[NativeAppHost] Registering frame for window ${windowId} (PID: ${winState.pid})`);
+        (window.electronAPI.app as any).registerFrame(windowId, winState.pid);
+      }
+    };
+    
+    checkPidAndRegister();
+
+    // Listen for swallow completion
+    if ((window as any).ipcRenderer) {
+      const listener = (_event: any, data: { windowId: string, xid: number }) => {
+        if (data.windowId === windowId) {
+          console.log(`[NativeAppHost] Successfully swallowed window ${windowId} (XID: ${data.xid})`);
+          useNativeWindowStore.getState().addSwallowedWindow(
+            windowId,
+            data.xid,
+            0, // parentXid is managed by main
+            { x: 0, y: 0, width: 0, height: 0 }
+          );
+        }
+      };
+
+      (window as any).ipcRenderer.on('app:swallowed', listener);
+      return () => {
+        (window as any).ipcRenderer.off('app:swallowed', listener);
+      };
+    }
+  }, [windowId]);
+
   // Send bounds update to main process via IPC
   const sendBoundsUpdate = useCallback(() => {
     if (!containerRef.current) return;
@@ -142,6 +177,11 @@ export const NativeAppHost: React.FC<NativeAppHostProps> = ({ windowId, xid }) =
 declare global {
   interface Window {
     electronAPI?: {
+      app?: {
+        launch: (command: string, name: string) => Promise<{ pid: number }>;
+        getApps: () => Promise<any[]>;
+        registerFrame: (windowId: string, pid: number) => Promise<boolean>;
+      };
       x11?: {
         updateBounds: (windowId: string, bounds: { x: number; y: number; width: number; height: number }) => void;
         swallow: (targetXid: number, windowId: string) => Promise<boolean>;

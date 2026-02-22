@@ -13,6 +13,9 @@ export interface WindowState {
   isMinimized: boolean;
   isMaximized: boolean;
   icon?: string;
+  pid?: number;
+  xid?: number;
+  command?: string;
 }
 
 export interface WindowStore {
