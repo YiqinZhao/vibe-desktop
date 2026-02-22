@@ -1,5 +1,7 @@
-import { ipcMain, BrowserWindow } from 'electron';
+import { ipcMain, BrowserWindow, app } from 'electron';
 import * as dbus from 'dbus-next';
+import * as fs from 'node:fs';
+import * as path from 'node:path';
 
 export class SessionService {
   private bus: dbus.MessageBus | null = null;
@@ -7,6 +9,7 @@ export class SessionService {
   private session: any = null;
   private sessionId: string | null = null;
   private initialized = false;
+  private sessionFilePath = path.join(app.getPath('userData'), 'session.json');
 
   constructor() {
     this.initialize();
@@ -107,6 +110,29 @@ export class SessionService {
     return { success: false, error: 'Unlock not supported' };
   }
 
+  async saveSession(data: any) {
+    try {
+      fs.writeFileSync(this.sessionFilePath, JSON.stringify(data, null, 2));
+      console.log(`[Session] Session saved to ${this.sessionFilePath}`);
+      return true;
+    } catch (err) {
+      console.error('[Session] Failed to save session:', err);
+      return false;
+    }
+  }
+
+  async loadSession() {
+    try {
+      if (fs.existsSync(this.sessionFilePath)) {
+        const data = fs.readFileSync(this.sessionFilePath, 'utf-8');
+        return JSON.parse(data);
+      }
+    } catch (err) {
+      console.error('[Session] Failed to load session:', err);
+    }
+    return null;
+  }
+
   cleanup() {
     if (this.bus) {
       this.bus.disconnect();
@@ -128,5 +154,13 @@ export function setupSessionIPCHandlers() {
 
   ipcMain.handle('session:unlock', async () => {
     return sessionService.unlock();
+  });
+
+  ipcMain.handle('session:save', async (event, data) => {
+    return sessionService.saveSession(data);
+  });
+
+  ipcMain.handle('session:load', async () => {
+    return sessionService.loadSession();
   });
 }
