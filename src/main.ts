@@ -1,6 +1,7 @@
 import { app, BrowserWindow, ipcMain, screen } from 'electron'
 import path from 'node:path'
 import { x11Service } from './main/x11.service'
+import { setupAuthIPCHandlers } from './main/auth.service'
 
 // The built directory structure
 //
@@ -54,6 +55,9 @@ app.whenReady().then(async () => {
 
   // Set up X11 IPC handlers
   setupX11IPCHandlers();
+  
+  // Set up Auth IPC handlers
+  setupAuthIPCHandlers();
 
   createWindow();
 });

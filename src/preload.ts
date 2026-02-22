@@ -66,4 +66,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
       ipcRenderer.on('x11:window-configure', (_, data) => callback(data));
     },
   },
+  auth: {
+    login: (credentials: { username: string; password?: string }) => 
+      ipcRenderer.invoke('auth:login', credentials),
+  },
 })
