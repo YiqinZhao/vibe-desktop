@@ -76,10 +76,10 @@ A minimal Linux desktop environment built using web technologies (Electron/Chrom
 11. Session terminates cleanly on logout without orphaned processes
 
 **Plans:** 4 plans
-- [ ] 03-01-PLAN.md — Setup dependencies and implement PAM authentication with Login UI.
-- [ ] 03-02-PLAN.md — Implement session lifecycle management using systemd-logind via D-Bus.
-- [ ] 03-03-PLAN.md — Implement X11 window swallowing foundation and Sync-Layer positioning.
-- [ ] 03-04-PLAN.md — Implement real .desktop parsing and automatic launch-and-swallow flow.
+- [x] 03-01-PLAN.md — Setup dependencies and implement PAM authentication with Login UI.
+- [x] 03-02-PLAN.md — Implement session lifecycle management using systemd-logind via D-Bus.
+- [x] 03-03-PLAN.md — Implement X11 window swallowing foundation and Sync-Layer positioning.
+- [x] 03-04-PLAN.md — Implement real .desktop parsing and automatic launch-and-swallow flow.
 
 ---
 
@@ -89,7 +89,7 @@ A minimal Linux desktop environment built using web technologies (Electron/Chrom
 |-------|------|--------------|--------|
 | 1 - Core Shell | Window management foundation | 10 | Complete |
 | 2 - Desktop Shell | Complete UI environment | 16 | Complete |
-| 3 - Login & Apps | Auth, session, Linux app compatibility | 11 | Pending |
+| 3 - Login & Apps | Auth, session, Linux app compatibility | 11 | Complete |
 
 ---
 

@@ -3,9 +3,11 @@ import { motion, AnimatePresence } from 'framer-motion';
 import * as Icons from 'lucide-react';
 import { useDesktopStore, AppMetadata } from '../../../store/desktopStore';
 import { useWindowStore } from '../../../store/useWindowStore';
+import { useAuthStore } from '../../../store/authStore';
 
 export const AppLauncher: React.FC = () => {
   const { isLauncherOpen, toggleLauncher, apps, fetchApps } = useDesktopStore();
+  const { currentUser, logout } = useAuthStore();
   const addWindow = useWindowStore((state) => state.addWindow);
   const [search, setSearch] = useState('');
 
@@ -43,6 +45,12 @@ export const AppLauncher: React.FC = () => {
     setSearch('');
   };
 
+  const handleLogout = async () => {
+    await (window as any).electronAPI.session.logout();
+    logout();
+    toggleLauncher(false);
+  };
+
   return (
     <AnimatePresence>
       {isLauncherOpen && (
@@ -61,7 +69,7 @@ export const AppLauncher: React.FC = () => {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
             transition={{ duration: 0.2, ease: "easeOut" }}
-            className="fixed bottom-14 left-2 w-96 h-[500px] bg-black/60 backdrop-blur-xl border border-white/10 rounded-xl z-[999] overflow-hidden flex flex-col shadow-2xl"
+            className="fixed bottom-14 left-2 w-96 h-[550px] bg-black/60 backdrop-blur-xl border border-white/10 rounded-xl z-[999] overflow-hidden flex flex-col shadow-2xl"
           >
             <div className="p-4 border-b border-white/10">
               <input
@@ -105,6 +113,26 @@ export const AppLauncher: React.FC = () => {
                   </div>
                 )}
               </div>
+            </div>
+
+            {/* Footer with User info and Logout */}
+            <div className="p-2 bg-white/5 border-t border-white/10 flex items-center justify-between">
+              <div className="flex items-center gap-3 px-3 py-2">
+                <div className="w-8 h-8 rounded-full bg-blue-500 flex items-center justify-center text-white font-bold text-xs">
+                  {currentUser?.[0].toUpperCase() || 'U'}
+                </div>
+                <div className="text-sm font-medium text-white/80">
+                  {currentUser || 'User'}
+                </div>
+              </div>
+              
+              <button
+                onClick={handleLogout}
+                className="flex items-center gap-2 px-4 py-2 rounded-lg hover:bg-red-500/20 text-white/60 hover:text-red-400 transition-colors text-sm font-medium"
+              >
+                <Icons.LogOut size={16} />
+                <span>Log Out</span>
+              </button>
             </div>
           </motion.div>
         </>
