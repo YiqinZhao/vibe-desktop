@@ -9,7 +9,7 @@
 ## Current Position
 
 - **Phase:** 03-login-application-compatibility
-- **Plan:** 03-02 (Session Management)
+- **Plan:** 03-04 (Application Integration)
 - **Status:** Complete
 - **Progress:** [██████████] 100%
 
@@ -57,6 +57,8 @@
 | Zustand for Auth | Centralized authentication state management |
 | dbus-next for session | Handled systemd-logind integration for session lifecycle |
 | Fallback logout | Implemented process.exit(0) for non-systemd environments |
+| Background window detection | Used _NET_WM_PID for automatic swallowing |
+| Session persistence | Saved to userData/session.json for app restoration |
 
 ### Phase Structure Rationale
 
