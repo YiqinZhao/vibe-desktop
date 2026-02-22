@@ -2,6 +2,7 @@ import { app, BrowserWindow, ipcMain, screen } from 'electron'
 import path from 'node:path'
 import { x11Service } from './main/x11.service'
 import { setupAuthIPCHandlers } from './main/auth.service'
+import { sessionService, setupSessionIPCHandlers } from './main/session.service'
 
 // The built directory structure
 //
@@ -58,6 +59,9 @@ app.whenReady().then(async () => {
   
   // Set up Auth IPC handlers
   setupAuthIPCHandlers();
+
+  // Set up Session IPC handlers
+  setupSessionIPCHandlers();
 
   createWindow();
 });
@@ -148,8 +152,9 @@ function setupX11IPCHandlers() {
 }
 
 app.on('window-all-closed', () => {
-  // Cleanup X11 service before quitting
+  // Cleanup services before quitting
   x11Service.cleanup();
+  sessionService.cleanup();
   
   if (process.platform !== 'darwin') {
     app.quit()

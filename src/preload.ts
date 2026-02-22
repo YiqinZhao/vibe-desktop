@@ -70,4 +70,15 @@ contextBridge.exposeInMainWorld('electronAPI', {
     login: (credentials: { username: string; password?: string }) => 
       ipcRenderer.invoke('auth:login', credentials),
   },
+  session: {
+    logout: () => ipcRenderer.invoke('session:logout'),
+    lock: () => ipcRenderer.invoke('session:lock'),
+    unlock: () => ipcRenderer.invoke('session:unlock'),
+    onLocked: (callback: () => void) => {
+      ipcRenderer.on('session:locked', () => callback());
+    },
+    onUnlocked: (callback: () => void) => {
+      ipcRenderer.on('session:unlocked', () => callback());
+    },
+  },
 })

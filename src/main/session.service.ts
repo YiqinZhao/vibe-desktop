@@ -106,6 +106,13 @@ export class SessionService {
     }
     return { success: false, error: 'Unlock not supported' };
   }
+
+  cleanup() {
+    if (this.bus) {
+      this.bus.disconnect();
+      this.bus = null;
+    }
+  }
 }
 
 export const sessionService = new SessionService();
